@@ -22,7 +22,7 @@ class EventsScheduleController extends Controller
             $schedule = EventsSchedule::with([
                 'course',
                 'instructor',
-                'reservations',
+                'reservations' => fn ($q) => $q->withCount('participants'),
                 'reservations.student',
                 'state',
                 'municipality',
@@ -50,7 +50,7 @@ class EventsScheduleController extends Controller
                 'course.models',
                 'course.segment',
                 'instructor',
-                'reservations',
+                'reservations' => fn ($q) => $q->withCount('participants'),
                 'reservations.student',
                 'state',
                 'municipality',
@@ -115,14 +115,14 @@ class EventsScheduleController extends Controller
 
             $user = User::findOrFail($id);
 
-            $query = EventsSchedule::with(
+            $query = EventsSchedule::with([
                 'course',
                 'instructor',
-                'reservations',
+                'reservations' => fn ($q) => $q->withCount('participants'),
                 'reservations.student',
                 'state',
                 'municipality'
-            );
+            ]);
 
             if (
                 $user->type_user == User::Admin ||
@@ -373,7 +373,20 @@ class EventsScheduleController extends Controller
     public function show($id)
     {
         try {
-            $schedule = EventsSchedule::with('state', 'municipality', 'course', 'course.category', 'course.models', 'course.segment',  'course.user', 'instructor', 'reservations', 'reservations.student', 'reservations.imports', 'reservations.participants')->findOrFail($id);
+            $schedule = EventsSchedule::with([
+                'state',
+                'municipality',
+                'course',
+                'course.category',
+                'course.models',
+                'course.segment',
+                'course.user',
+                'instructor',
+                'reservations',
+                'reservations.student',
+                'reservations.imports',
+                'reservations.participants' => fn ($q) => $q->orderBy('participant_number')->orderBy('id'),
+            ])->findOrFail($id);
 
             return response()->json($schedule, 200);
         } catch (\Exception $e) {

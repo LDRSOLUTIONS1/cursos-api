@@ -121,14 +121,36 @@ Route::middleware(['auth:sanctum', 'intranet.session'])->group(function () {
     Route::get('/states/municipalities/{state_id}', [StateController::class, 'getMunicipalitiesByState']);
     Route::get('/states', [StateController::class, 'index']);
 
-    // Gráficas
+    // Gráficas y Dashboard de Asistencia
     Route::get('/countCategories', [GraphicsController::class, 'countCategories']);
     Route::get('/countCourse', [GraphicsController::class, 'countCourse']);
     Route::get('/countReservation', [GraphicsController::class, 'countReservation']);
     Route::get('/countModels', [GraphicsController::class, 'countModels']);
+    Route::get('/dashboard/attendance', [GraphicsController::class, 'attendanceDashboard']);
 
+    // Lista de asistencia y plantilla Excel
+    Route::get(
+        '/reservations/participants/template',
+        [ReservationParticipantController::class, 'downloadTemplate']
+    );
+    Route::get(
+        '/reservations/{id}/participants/template',
+        [ReservationParticipantController::class, 'downloadTemplate']
+    );
     Route::post(
         '/reservations/{id}/participants',
         [ReservationParticipantController::class, 'import']
+    );
+    Route::post(
+        '/reservations/{id}/participants/manual',
+        [ReservationParticipantController::class, 'storeParticipant']
+    );
+    Route::put(
+        '/reservations/participants/{participantId}',
+        [ReservationParticipantController::class, 'updateParticipant']
+    );
+    Route::delete(
+        '/reservations/participants/{participantId}',
+        [ReservationParticipantController::class, 'destroyParticipant']
     );
 });

@@ -19,17 +19,17 @@ class ReservationImport extends Model
         'total_participants',
         'user_id',
         'status',
+        'sheet_metadata',
     ];
 
     protected $hidden = [
-        'created_at',
-        'updated_at',
         'deleted_at',
     ];
 
     protected $casts = [
         'total_participants' => 'integer',
         'status' => 'integer',
+        'sheet_metadata' => 'array',
     ];
 
     public function reservation()
